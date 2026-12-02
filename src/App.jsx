@@ -111,29 +111,51 @@ const App = () => {
         });
       });
 
-      // Stacked project cards: each one shrinks back as the next slides over it.
-      const cards = gsap.utils.toArray(".project-card");
-      cards.forEach((card, i) => {
-        const next = cards[i + 1];
-        if (!next) return;
-        gsap.to(card.querySelector(".project-inner"), {
-          scale: 0.9,
-          filter: "brightness(0.82)",
-          ease: "none",
-          scrollTrigger: { trigger: next, start: "top bottom", end: "top 15%", scrub: true },
-        });
+      // Staggered project card entrance, image reveal, and cover text slide.
+      const projectsTrigger = { trigger: ".projects-grid", start: "top 86%" };
+
+      gsap.from(".project-card", {
+        y: 44,
+        opacity: 0,
+        scale: 0.97,
+        duration: 0.85,
+        stagger: 0.1,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: projectsTrigger,
       });
 
-      gsap.utils.toArray(".project-media img").forEach((img) => {
-        gsap.fromTo(
-          img,
-          { yPercent: -8, scale: 1.15 },
-          {
-            yPercent: 8,
-            ease: "none",
-            scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: true },
-          }
-        );
+      gsap.from(".project-shot-frame", {
+        scale: 0.92,
+        opacity: 0,
+        duration: 0.95,
+        stagger: 0.1,
+        delay: 0.12,
+        ease: "expo.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: projectsTrigger,
+      });
+
+      gsap.from(".project-cover-top, .project-cover-bottom", {
+        x: -22,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.06,
+        delay: 0.15,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: projectsTrigger,
+      });
+
+      gsap.from(".project-dot", {
+        y: 12,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.04,
+        delay: 0.25,
+        ease: "back.out(1.7)",
+        clearProps: "transform,opacity",
+        scrollTrigger: projectsTrigger,
       });
 
       gsap.from(".timeline-progress", {

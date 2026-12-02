@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 
-// Drifting data nodes that link up when close — and reach for the cursor.
+// Architectural IT node mesh with traveling data packets & cursor proximity glow.
 const NetworkCanvas = () => {
   const canvasRef = useRef(null);
 
@@ -10,6 +10,7 @@ const NetworkCanvas = () => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mouse = { x: -9999, y: -9999 };
     let nodes = [];
+    let pulses = [];
     let width = 0;
     let height = 0;
     let frame;
@@ -21,15 +22,16 @@ const NetworkCanvas = () => {
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(90, Math.floor((width * height) / 16000));
+      const count = Math.min(82, Math.floor((width * height) / 17000));
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
-        r: Math.random() * 1.6 + 0.6,
-        accent: Math.random() < 0.25,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: Math.random() * 1.8 + 0.8,
+        accent: Math.random() < 0.28,
       }));
+      pulses = [];
     };
 
     const onMove = (e) => {
@@ -61,27 +63,59 @@ const NetworkCanvas = () => {
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j];
           const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < 130) {
-            ctx.strokeStyle = `rgba(145, 107, 96, ${(1 - d / 130) * 0.35})`;
+          if (d < 145) {
+            const alpha = (1 - d / 145) * 0.32;
+            ctx.strokeStyle = `rgba(145, 107, 96, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
             ctx.stroke();
+
+            if (!reduceMotion && pulses.length < 14 && Math.random() < 0.0008) {
+              pulses.push({ a, b, t: 0, speed: 0.014 + Math.random() * 0.012 });
+            }
           }
         }
+
         const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-        if (dm < 180) {
-          ctx.strokeStyle = `rgba(96, 67, 61, ${(1 - dm / 180) * 0.5})`;
+        if (dm < 190) {
+          ctx.strokeStyle = `rgba(96, 67, 61, ${(1 - dm / 190) * 0.55})`;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(mouse.x, mouse.y);
           ctx.stroke();
         }
-        ctx.fillStyle = a.accent ? "#916b60" : "rgba(56, 42, 40, 0.4)";
+
+        if (a.accent) {
+          ctx.fillStyle = "rgba(145, 107, 96, 0.16)";
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = a.accent ? "#916b60" : "rgba(56, 42, 40, 0.42)";
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      if (!reduceMotion) {
+        for (let k = pulses.length - 1; k >= 0; k--) {
+          const p = pulses[k];
+          p.t += p.speed;
+          if (p.t >= 1) {
+            pulses.splice(k, 1);
+            continue;
+          }
+          const px = p.a.x + (p.b.x - p.a.x) * p.t;
+          const py = p.a.y + (p.b.y - p.a.y) * p.t;
+          ctx.fillStyle = "rgba(145, 107, 96, 0.9)";
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     };
 
